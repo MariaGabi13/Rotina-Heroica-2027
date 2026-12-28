@@ -32,3 +32,9 @@ dialog{border:1px solid var(--gold);border-radius:14px;background:var(--paper);c
 @media(max-width:720px){#app{display:block}
 #menu{position:fixed;inset:auto 0 0 0;z-index:5;flex-direction:row;overflow-x:auto;background:var(--paper);border-top:1px solid var(--nude);padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom))}
 #menu button{white-space:nowrap;font-size:.85rem}}
+button,select,input:not([type=checkbox]){min-height:44px}
+img{height:auto;max-width:100%}
+article,small,p{overflow-wrap:anywhere}
+dialog{max-height:88vh;overflow:auto}
+.who button{margin-bottom:.3rem}
+#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
