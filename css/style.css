@@ -38,3 +38,15 @@ article,small,p{overflow-wrap:anywhere}
 dialog{max-height:88vh;overflow:auto}
 .who button{margin-bottom:.3rem}
 #board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+
+/* Planejamento anual 2027 */
+.heroica-tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+.heroica-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.heroica-card,.heroica-quarter{background:var(--paper);border:1px solid var(--nude);border-radius:10px;padding:.9rem 1rem;margin:.8rem 0}
+.heroica-card h3,.heroica-quarter h3{margin:.25rem 0 .6rem}
+.heroica-line{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--nude);padding:.8rem 0}
+.heroica-line .hint{margin:.2rem 0}
+.heroica-check{display:flex;align-items:flex-start;gap:.5rem}
+.heroica-check input{margin-top:.45rem}
+.heroica-save{position:sticky;bottom:4.5rem;background:var(--paper);padding:.8rem;border-top:1px solid var(--nude)}
+@media(max-width:520px){.heroica-line{align-items:flex-start;flex-direction:column}.heroica-save{bottom:4.2rem}}
