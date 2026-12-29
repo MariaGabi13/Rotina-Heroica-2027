@@ -37,7 +37,8 @@ const HEROICA_DEFAULT = {
     {day:"Sábado", title:"Organização da casa pela manhã", detail:"Estudo apenas opcional; reservar espaço para lazer."},
     {day:"Domingo", title:"Missa · relacionamento · descanso", detail:"Planejamento semanal de 15–20 min, sem transformar o domingo em dia de tarefas."}
   ],
-  review: ["Conferir compromissos de trabalho e faculdade","Verificar provas, trabalhos e prazos","Escolher até três prioridades da semana","Distribuir hábitos por frequência, sem fixar todos os dias","Considerar Missa, lazer, relacionamento e descanso","Verificar necessidades de alimentação e organização da casa"]
+  review: ["Conferir compromissos de trabalho e faculdade","Verificar provas, trabalhos e prazos","Escolher até três prioridades da semana","Distribuir hábitos por frequência, sem fixar todos os dias","Considerar Missa, lazer, relacionamento e descanso","Verificar necessidades de alimentação e organização da casa"],
+  reviewChecks: {}
 };
 let heroicaData = null, heroicaLoadedFor = null, heroicaBusy = false;
 let heroicaTab = "visao";
@@ -46,6 +47,7 @@ const hEsc = v => esc(v);
 function ensureHeroica() {
   heroicaData ??= cloneHeroica();
   for (const k of ["pillars","quarters","habits","weekly","review"]) if (!Array.isArray(heroicaData[k])) heroicaData[k] = cloneHeroica()[k];
+  if (!heroicaData.reviewChecks || typeof heroicaData.reviewChecks !== "object") heroicaData.reviewChecks = {};
 }
 async function loadHeroica(force=false) {
   if (!user || !couple || heroicaBusy) return;
@@ -96,13 +98,20 @@ function drawHeroica() {
       <p class="hint">Uma semana com dias de intensidades diferentes. Os horários fixos aparecem como referência; as sessões de estudo continuam flexíveis.</p>
       ${d.weekly.map((w,i)=>`<article class="heroica-line"><div><strong>${hEsc(w.day)} — ${hEsc(w.title)}</strong><div class="hint">${hEsc(w.detail||"")}</div></div><button data-hweek="${i}">Editar</button></article>`).join("")}
       <h3>Revisão semanal · domingo (15–20 min)</h3>
-      ${d.review.map((x,i)=>`<label class="heroica-check"><input type="checkbox" data-hreview="${i}"> ${hEsc(x)}</label>`).join("")}
+      ${d.review.map((x,i)=>`<label class="heroica-check"><input type="checkbox" data-hreview="${i}" ${d.reviewChecks[i] ? "checked" : ""}> ${hEsc(x)}</label>`).join("")}
       <p><button data-hreviewreset>Desmarcar revisão</button></p>
     ` : ""}
     <p class="heroica-save"><button class="main" data-hsave>Salvar alterações</button> <span id="heroicaStatus" class="hint"></span></p>`;
 }
 $("#menu").insertAdjacentHTML("beforeend",'<button data-page="planejamento">Planejamento 2027</button>');
 $("#content").insertAdjacentHTML("beforeend",'<section class="page" id="p-planejamento"><h2>Planejamento 2027</h2><p class="hint">Uma visão integrada dos pilares, projetos trimestrais, hábitos e ritmo semanal.</p><div id="heroicaBody"><p class="hint">Abra esta seção para carregar seu planejamento.</p></div></section>');
+$("#heroicaBody").addEventListener("change", e => {
+  const i = e.target.dataset.hreview;
+  if (i === undefined) return;
+  heroicaData.reviewChecks[i] = e.target.checked;
+  const status = $("#heroicaStatus");
+  if (status) status.textContent = "Revisão alterada. Salve para manter o progresso.";
+});
 $("#app").addEventListener("click",async e=>{
   const t=e.target.dataset;
   if(t.page==="planejamento") await loadHeroica();
@@ -147,6 +156,6 @@ $("#app").addEventListener("click",async e=>{
     const detail=prompt("Detalhes e compromissos:",w.detail||"");if(detail===null)return;
     w.title=title;w.detail=detail;drawHeroica();
   }
-  if("hreviewreset" in t) drawHeroica();
+  if("hreviewreset" in t){heroicaData.reviewChecks={};drawHeroica();}
 });
 db.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){heroicaData=null;heroicaLoadedFor=null;$("#heroicaBody").innerHTML="";}});
